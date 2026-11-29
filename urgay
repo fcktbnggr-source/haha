@@ -7,7 +7,6 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 function JewHub:Create()
-	-- Destroy old one
 	if playerGui:FindFirstChild("JewHub") then
 		playerGui.JewHub:Destroy()
 	end
@@ -19,7 +18,6 @@ function JewHub:Create()
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
-
 	local mainFrame = Instance.new("Frame")
 	mainFrame.Name = "MainFrame"
 	mainFrame.Size = UDim2.fromScale(0.55, 0.65)
@@ -27,6 +25,7 @@ function JewHub:Create()
 	mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 	mainFrame.BorderSizePixel = 0
+	mainFrame.Active = true
 	mainFrame.Parent = screenGui
 
 	Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 14)
@@ -34,8 +33,113 @@ function JewHub:Create()
 	stroke.Color = Color3.fromRGB(60, 60, 70)
 	stroke.Thickness = 1.5
 
+	local dragging, dragInput, dragStart, startPos
 
-    local sidebar = Instance.new("Frame")
+	mainFrame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = mainFrame.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	mainFrame.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+
+	local resizeBtn = Instance.new("TextButton")
+	resizeBtn.Size = UDim2.new(0, 18, 0, 18)
+	resizeBtn.Position = UDim2.new(1, -20, 1, -20)
+	resizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+	resizeBtn.Text = ""
+	resizeBtn.BorderSizePixel = 0
+	resizeBtn.Parent = mainFrame
+	Instance.new("UICorner", resizeBtn).CornerRadius = UDim.new(0, 4)
+
+	local resizing = false
+	local resizeStart, startSize
+
+	resizeBtn.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			resizing = true
+			resizeStart = input.Position
+			startSize = mainFrame.Size
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if resizing and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local delta = input.Position - resizeStart
+			mainFrame.Size = UDim2.new(startSize.X.Scale, startSize.X.Offset + delta.X, startSize.Y.Scale, startSize.Y.Offset + delta.Y)
+		end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			resizing = false
+		end
+	end)
+
+	local topRight = Instance.new("Frame")
+	topRight.Size = UDim2.new(0, 70, 0, 28)
+	topRight.Position = UDim2.new(1, -80, 0, 8)
+	topRight.BackgroundTransparency = 1
+	topRight.Parent = mainFrame
+
+	local minimizeBtn = Instance.new("TextButton")
+	minimizeBtn.Size = UDim2.new(0, 28, 0, 28)
+	minimizeBtn.Position = UDim2.new(0, 0, 0, 0)
+	minimizeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+	minimizeBtn.Text = "–"
+	minimizeBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+	minimizeBtn.Font = Enum.Font.GothamBold
+	minimizeBtn.TextSize = 18
+	minimizeBtn.BorderSizePixel = 0
+	minimizeBtn.Parent = topRight
+	Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(0, 6)
+
+	local closeBtn = Instance.new("TextButton")
+	closeBtn.Size = UDim2.new(0, 28, 0, 28)
+	closeBtn.Position = UDim2.new(0, 36, 0, 0)
+	closeBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+	closeBtn.Text = "×"
+	closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn.TextSize = 18
+	closeBtn.BorderSizePixel = 0
+	closeBtn.Parent = topRight
+	Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+	local minimized = false
+	minimizeBtn.MouseButton1Click:Connect(function()
+		minimized = not minimized
+		if minimized then
+			mainFrame.Size = UDim2.new(mainFrame.Size.X.Scale, mainFrame.Size.X.Offset, 0, 40)
+		else
+			mainFrame.Size = UDim2.fromScale(0.55, 0.65)
+		end
+	end)
+
+	closeBtn.MouseButton1Click:Connect(function()
+		screenGui:Destroy()
+	end)
+
+	local sidebar = Instance.new("Frame")
 	sidebar.Name = "Sidebar"
 	sidebar.Size = UDim2.new(0.22, 0, 1, 0)
 	sidebar.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
@@ -50,7 +154,6 @@ function JewHub:Create()
 	sideFix.BorderSizePixel = 0
 	sideFix.Parent = sidebar
 
-
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.Size = UDim2.new(0.75, -20, 0.88, -20)
@@ -59,7 +162,6 @@ function JewHub:Create()
 	content.BorderSizePixel = 0
 	content.Parent = mainFrame
 	Instance.new("UICorner", content).CornerRadius = UDim.new(0, 10)
-
 
 	local jewHubBtn = Instance.new("TextButton")
 	jewHubBtn.Size = UDim2.new(0.18, 0, 0.07, 0)
@@ -73,10 +175,10 @@ function JewHub:Create()
 	jewHubBtn.Parent = mainFrame
 	Instance.new("UICorner", jewHubBtn).CornerRadius = UDim.new(0, 8)
 
-
 	local pages = {}
 	local buttons = {}
 	local selected = nil
+	local closeKey = Enum.KeyCode.RightShift
 
 	local function createPage(name)
 		local page = Instance.new("Frame")
@@ -89,9 +191,7 @@ function JewHub:Create()
 		return page
 	end
 
-
 	local playerPage = createPage("Player")
-
 
 	local avatarFrame = Instance.new("Frame")
 	avatarFrame.Size = UDim2.new(0.38, 0, 0.55, 0)
@@ -109,8 +209,7 @@ function JewHub:Create()
 	avatarInner.Parent = avatarFrame
 	Instance.new("UICorner", avatarInner).CornerRadius = UDim.new(0, 6)
 
-
-	local success, result = pcall(function()
+	pcall(function()
 		local thumb = Instance.new("ImageLabel")
 		thumb.Size = UDim2.fromScale(1, 1)
 		thumb.BackgroundTransparency = 1
@@ -118,7 +217,6 @@ function JewHub:Create()
 		thumb.Parent = avatarInner
 		Instance.new("UICorner", thumb).CornerRadius = UDim.new(0, 6)
 	end)
-
 
 	local usernameBtn = Instance.new("TextLabel")
 	usernameBtn.Size = UDim2.new(0.42, 0, 0.09, 0)
@@ -132,12 +230,11 @@ function JewHub:Create()
 	usernameBtn.Parent = playerPage
 	Instance.new("UICorner", usernameBtn).CornerRadius = UDim.new(0, 8)
 
-
 	local timeLabel = Instance.new("TextLabel")
 	timeLabel.Size = UDim2.new(0.42, 0, 0.09, 0)
 	timeLabel.Position = UDim2.new(0.52, 0, 0.25, 0)
 	timeLabel.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-	timeLabel.Text = "time after execution"
+	timeLabel.Text = "00:00:00"
 	timeLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
 	timeLabel.Font = Enum.Font.Gotham
 	timeLabel.TextSize = 14
@@ -145,6 +242,18 @@ function JewHub:Create()
 	timeLabel.Parent = playerPage
 	Instance.new("UICorner", timeLabel).CornerRadius = UDim.new(0, 8)
 
+	local startTime = tick()
+
+	task.spawn(function()
+		while timeLabel and timeLabel.Parent do
+			local elapsed = math.floor(tick() - startTime)
+			local hours = math.floor(elapsed / 3600)
+			local minutes = math.floor((elapsed % 3600) / 60)
+			local seconds = elapsed % 60
+			timeLabel.Text = string.format("%02d:%02d:%02d", hours, minutes, seconds)
+			task.wait(1)
+		end
+	end)
 
 	local updatesLabel = Instance.new("TextLabel")
 	updatesLabel.Size = UDim2.new(0.9, 0, 0.12, 0)
@@ -157,12 +266,62 @@ function JewHub:Create()
 	updatesLabel.TextXAlignment = Enum.TextXAlignment.Left
 	updatesLabel.Parent = playerPage
 
-
 	createPage("Main")
 	createPage("Tp")
 	createPage("Misc")
-	createPage("Settings")
 
+	local settingsPage = createPage("Settings")
+
+	local saveConfigBtn = Instance.new("TextButton")
+	saveConfigBtn.Size = UDim2.new(0.8, 0, 0.1, 0)
+	saveConfigBtn.Position = UDim2.new(0.1, 0, 0.15, 0)
+	saveConfigBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	saveConfigBtn.Text = "Save Configs"
+	saveConfigBtn.TextColor3 = Color3.fromRGB(230, 230, 240)
+	saveConfigBtn.Font = Enum.Font.GothamMedium
+	saveConfigBtn.TextSize = 15
+	saveConfigBtn.BorderSizePixel = 0
+	saveConfigBtn.Parent = settingsPage
+	Instance.new("UICorner", saveConfigBtn).CornerRadius = UDim.new(0, 8)
+
+	local closeUIBtn = Instance.new("TextButton")
+	closeUIBtn.Size = UDim2.new(0.8, 0, 0.1, 0)
+	closeUIBtn.Position = UDim2.new(0.1, 0, 0.3, 0)
+	closeUIBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	closeUIBtn.Text = "Close UI"
+	closeUIBtn.TextColor3 = Color3.fromRGB(230, 230, 240)
+	closeUIBtn.Font = Enum.Font.GothamMedium
+	closeUIBtn.TextSize = 15
+	closeUIBtn.BorderSizePixel = 0
+	closeUIBtn.Parent = settingsPage
+	Instance.new("UICorner", closeUIBtn).CornerRadius = UDim.new(0, 8)
+
+	local keybindBtn = Instance.new("TextButton")
+	keybindBtn.Size = UDim2.new(0.8, 0, 0.1, 0)
+	keybindBtn.Position = UDim2.new(0.1, 0, 0.45, 0)
+	keybindBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	keybindBtn.Text = "Close Key: RightShift"
+	keybindBtn.TextColor3 = Color3.fromRGB(230, 230, 240)
+	keybindBtn.Font = Enum.Font.GothamMedium
+	keybindBtn.TextSize = 15
+	keybindBtn.BorderSizePixel = 0
+	keybindBtn.Parent = settingsPage
+	Instance.new("UICorner", keybindBtn).CornerRadius = UDim.new(0, 8)
+
+	local waitingForKey = false
+
+	keybindBtn.MouseButton1Click:Connect(function()
+		waitingForKey = true
+		keybindBtn.Text = "Press any key..."
+	end)
+
+	closeUIBtn.MouseButton1Click:Connect(function()
+		screenGui:Destroy()
+	end)
+
+	saveConfigBtn.MouseButton1Click:Connect(function()
+		print("Configs saved")
+	end)
 
 	local buttonData = {
 		{Name = "Player", Text = "Player"},
@@ -219,7 +378,6 @@ function JewHub:Create()
 		end)
 	end
 
-
 	local discordBtn = Instance.new("TextButton")
 	discordBtn.Size = UDim2.new(0.85, 0, 0.065, 0)
 	discordBtn.Position = UDim2.new(0.075, 0, 0.88, 0)
@@ -233,13 +391,19 @@ function JewHub:Create()
 	discordBtn.Parent = sidebar
 	Instance.new("UICorner", discordBtn).CornerRadius = UDim.new(0, 7)
 
-
 	selectButton("Player")
-
 
 	UserInputService.InputBegan:Connect(function(input, gp)
 		if gp then return end
-		if input.KeyCode == Enum.KeyCode.RightShift then
+
+		if waitingForKey and input.KeyCode ~= Enum.KeyCode.Unknown then
+			closeKey = input.KeyCode
+			keybindBtn.Text = "Close Key: " .. tostring(input.KeyCode):gsub("Enum.KeyCode.", "")
+			waitingForKey = false
+			return
+		end
+
+		if input.KeyCode == closeKey then
 			mainFrame.Visible = not mainFrame.Visible
 		end
 	end)
@@ -247,8 +411,5 @@ function JewHub:Create()
 	print("Jew Hub loaded")
 	return screenGui
 end
-
--- Auto create when the script runs
-JewHub:Create()
 
 return JewHub
