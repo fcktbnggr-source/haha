@@ -1,380 +1,254 @@
+local JewHub = {}
+
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local Players = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-local Mouse = LocalPlayer:GetMouse()
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
-local Library = {
-    Windows = {},
-    Theme = {
-        Background = Color3.fromRGB(18, 18, 22),
-        Secondary = Color3.fromRGB(28, 28, 34),
-        Accent = Color3.fromRGB(120, 90, 255),
-        Text = Color3.fromRGB(235, 235, 245),
-        TextDark = Color3.fromRGB(160, 160, 175),
-        Border = Color3.fromRGB(45, 45, 55),
-        Success = Color3.fromRGB(80, 200, 120),
-        Error = Color3.fromRGB(255, 90, 90),
-    },
-    Flags = {},
-}
+function JewHub:Create()
+	-- Destroy old one
+	if playerGui:FindFirstChild("JewHub") then
+		playerGui.JewHub:Destroy()
+	end
 
-local function Create(class, props)
-    local inst = Instance.new(class)
-    for k, v in pairs(props or {}) do
-        if k ~= "Parent" then
-            inst[k] = v
-        end
-    end
-    if props and props.Parent then
-        inst.Parent = props.Parent
-    end
-    return inst
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "JewHub"
+	screenGui.ResetOnSpawn = false
+	screenGui.IgnoreGuiInset = true
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = playerGui
+
+
+	local mainFrame = Instance.new("Frame")
+	mainFrame.Name = "MainFrame"
+	mainFrame.Size = UDim2.fromScale(0.55, 0.65)
+	mainFrame.Position = UDim2.fromScale(0.5, 0.5)
+	mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+	mainFrame.BorderSizePixel = 0
+	mainFrame.Parent = screenGui
+
+	Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 14)
+	local stroke = Instance.new("UIStroke", mainFrame)
+	stroke.Color = Color3.fromRGB(60, 60, 70)
+	stroke.Thickness = 1.5
+
+
+    local sidebar = Instance.new("Frame")
+	sidebar.Name = "Sidebar"
+	sidebar.Size = UDim2.new(0.22, 0, 1, 0)
+	sidebar.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+	sidebar.BorderSizePixel = 0
+	sidebar.Parent = mainFrame
+	Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 14)
+
+	local sideFix = Instance.new("Frame")
+	sideFix.Size = UDim2.new(0.5, 0, 1, 0)
+	sideFix.Position = UDim2.fromScale(0.5, 0)
+	sideFix.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+	sideFix.BorderSizePixel = 0
+	sideFix.Parent = sidebar
+
+
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.Size = UDim2.new(0.75, -20, 0.88, -20)
+	content.Position = UDim2.new(0.24, 10, 0.08, 10)
+	content.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+	content.BorderSizePixel = 0
+	content.Parent = mainFrame
+	Instance.new("UICorner", content).CornerRadius = UDim.new(0, 10)
+
+
+	local jewHubBtn = Instance.new("TextButton")
+	jewHubBtn.Size = UDim2.new(0.18, 0, 0.07, 0)
+	jewHubBtn.Position = UDim2.new(0.79, 0, 0.025, 0)
+	jewHubBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+	jewHubBtn.Text = "jew hub"
+	jewHubBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+	jewHubBtn.Font = Enum.Font.GothamBold
+	jewHubBtn.TextSize = 16
+	jewHubBtn.BorderSizePixel = 0
+	jewHubBtn.Parent = mainFrame
+	Instance.new("UICorner", jewHubBtn).CornerRadius = UDim.new(0, 8)
+
+
+	local pages = {}
+	local buttons = {}
+	local selected = nil
+
+	local function createPage(name)
+		local page = Instance.new("Frame")
+		page.Name = name
+		page.Size = UDim2.fromScale(1, 1)
+		page.BackgroundTransparency = 1
+		page.Visible = false
+		page.Parent = content
+		pages[name] = page
+		return page
+	end
+
+
+	local playerPage = createPage("Player")
+
+
+	local avatarFrame = Instance.new("Frame")
+	avatarFrame.Size = UDim2.new(0.38, 0, 0.55, 0)
+	avatarFrame.Position = UDim2.new(0.05, 0, 0.08, 0)
+	avatarFrame.BackgroundColor3 = Color3.fromRGB(70, 70, 75)
+	avatarFrame.BorderSizePixel = 0
+	avatarFrame.Parent = playerPage
+	Instance.new("UICorner", avatarFrame).CornerRadius = UDim.new(0, 8)
+
+	local avatarInner = Instance.new("Frame")
+	avatarInner.Size = UDim2.new(0.85, 0, 0.75, 0)
+	avatarInner.Position = UDim2.new(0.075, 0, 0.08, 0)
+	avatarInner.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+	avatarInner.BorderSizePixel = 0
+	avatarInner.Parent = avatarFrame
+	Instance.new("UICorner", avatarInner).CornerRadius = UDim.new(0, 6)
+
+
+	local success, result = pcall(function()
+		local thumb = Instance.new("ImageLabel")
+		thumb.Size = UDim2.fromScale(1, 1)
+		thumb.BackgroundTransparency = 1
+		thumb.Image = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+		thumb.Parent = avatarInner
+		Instance.new("UICorner", thumb).CornerRadius = UDim.new(0, 6)
+	end)
+
+
+	local usernameBtn = Instance.new("TextLabel")
+	usernameBtn.Size = UDim2.new(0.42, 0, 0.09, 0)
+	usernameBtn.Position = UDim2.new(0.52, 0, 0.12, 0)
+	usernameBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+	usernameBtn.Text = player.Name
+	usernameBtn.TextColor3 = Color3.fromRGB(230, 230, 235)
+	usernameBtn.Font = Enum.Font.GothamMedium
+	usernameBtn.TextSize = 15
+	usernameBtn.BorderSizePixel = 0
+	usernameBtn.Parent = playerPage
+	Instance.new("UICorner", usernameBtn).CornerRadius = UDim.new(0, 8)
+
+
+	local timeLabel = Instance.new("TextLabel")
+	timeLabel.Size = UDim2.new(0.42, 0, 0.09, 0)
+	timeLabel.Position = UDim2.new(0.52, 0, 0.25, 0)
+	timeLabel.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+	timeLabel.Text = "time after execution"
+	timeLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
+	timeLabel.Font = Enum.Font.Gotham
+	timeLabel.TextSize = 14
+	timeLabel.BorderSizePixel = 0
+	timeLabel.Parent = playerPage
+	Instance.new("UICorner", timeLabel).CornerRadius = UDim.new(0, 8)
+
+
+	local updatesLabel = Instance.new("TextLabel")
+	updatesLabel.Size = UDim2.new(0.9, 0, 0.12, 0)
+	updatesLabel.Position = UDim2.new(0.05, 0, 0.82, 0)
+	updatesLabel.BackgroundTransparency = 1
+	updatesLabel.Text = "this is where updates will be shown"
+	updatesLabel.TextColor3 = Color3.fromRGB(180, 180, 190)
+	updatesLabel.Font = Enum.Font.Gotham
+	updatesLabel.TextSize = 14
+	updatesLabel.TextXAlignment = Enum.TextXAlignment.Left
+	updatesLabel.Parent = playerPage
+
+
+	createPage("Main")
+	createPage("Tp")
+	createPage("Misc")
+	createPage("Settings")
+
+
+	local buttonData = {
+		{Name = "Player", Text = "Player"},
+		{Name = "Main", Text = "Main"},
+		{Name = "Tp", Text = "tp"},
+		{Name = "Misc", Text = "misc"},
+		{Name = "Settings", Text = "settings"},
+	}
+
+	local function selectButton(name)
+		if selected then
+			selected.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+		end
+		local btn = buttons[name]
+		if btn then
+			btn.BackgroundColor3 = Color3.fromRGB(55, 55, 70)
+			selected = btn
+		end
+		for pageName, page in pairs(pages) do
+			page.Visible = (pageName == name)
+		end
+	end
+
+	for i, data in ipairs(buttonData) do
+		local btn = Instance.new("TextButton")
+		btn.Name = data.Name
+		btn.Size = UDim2.new(0.85, 0, 0.085, 0)
+		btn.Position = UDim2.new(0.075, 0, 0.04 + ((i-1) * 0.11), 0)
+		btn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+		btn.Text = data.Text
+		btn.TextColor3 = Color3.fromRGB(230, 230, 235)
+		btn.Font = Enum.Font.GothamMedium
+		btn.TextSize = 15
+		btn.BorderSizePixel = 0
+		btn.AutoButtonColor = false
+		btn.Parent = sidebar
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+		buttons[data.Name] = btn
+
+		btn.MouseButton1Click:Connect(function()
+			selectButton(data.Name)
+		end)
+
+		btn.MouseEnter:Connect(function()
+			if selected ~= btn then
+				TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(42, 42, 52)}):Play()
+			end
+		end)
+		btn.MouseLeave:Connect(function()
+			if selected ~= btn then
+				TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(30, 30, 38)}):Play()
+			end
+		end)
+	end
+
+
+	local discordBtn = Instance.new("TextButton")
+	discordBtn.Size = UDim2.new(0.85, 0, 0.065, 0)
+	discordBtn.Position = UDim2.new(0.075, 0, 0.88, 0)
+	discordBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 32)
+	discordBtn.Text = "discord (mayb idk)"
+	discordBtn.TextColor3 = Color3.fromRGB(180, 180, 190)
+	discordBtn.Font = Enum.Font.Gotham
+	discordBtn.TextSize = 12
+	discordBtn.BorderSizePixel = 0
+	discordBtn.AutoButtonColor = false
+	discordBtn.Parent = sidebar
+	Instance.new("UICorner", discordBtn).CornerRadius = UDim.new(0, 7)
+
+
+	selectButton("Player")
+
+
+	UserInputService.InputBegan:Connect(function(input, gp)
+		if gp then return end
+		if input.KeyCode == Enum.KeyCode.RightShift then
+			mainFrame.Visible = not mainFrame.Visible
+		end
+	end)
+
+	print("Jew Hub loaded")
+	return screenGui
 end
 
-local function Tween(obj, props, time, style, dir)
-    local t = TweenService:Create(obj, TweenInfo.new(time or 0.25, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
-    t:Play()
-    return t
-end
+-- Auto create when the script runs
+JewHub:Create()
 
--- Make any frame draggable
-local function MakeDraggable(frame, dragHandle)
-    local dragging, dragStart, startPos
-    dragHandle = dragHandle or frame
-
-    dragHandle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = frame.Position
-        end
-    end)
-
-    dragHandle.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
-    end)
-
-    UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStart
-            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end)
-end
-
-function Library:CreateWindow(options)
-    options = options or {}
-    local title = options.Title or "ENI Library"
-    local size = options.Size or UDim2.fromOffset(580, 420)
-
-    local ScreenGui = Create("ScreenGui", {
-        Name = "ENILib",
-        ResetOnSpawn = false,
-        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        Parent = (gethui and gethui()) or game:GetService("CoreGui")
-    })
-
-    local Main = Create("Frame", {
-        Name = "Main",
-        Size = size,
-        Position = UDim2.fromScale(0.5, 0.5),
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        BackgroundColor3 = Library.Theme.Background,
-        BorderSizePixel = 0,
-        Parent = ScreenGui
-    })
-    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = Main})
-    Create("UIStroke", {Color = Library.Theme.Border, Thickness = 1, Parent = Main})
-
-    -- Title bar
-    local TitleBar = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 42),
-        BackgroundColor3 = Library.Theme.Secondary,
-        BorderSizePixel = 0,
-        Parent = Main
-    })
-    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = TitleBar})
-
-    local Title = Create("TextLabel", {
-        Size = UDim2.new(1, -50, 1, 0),
-        Position = UDim2.fromOffset(16, 0),
-        BackgroundTransparency = 1,
-        Text = title,
-        TextColor3 = Library.Theme.Text,
-        TextSize = 16,
-        Font = Enum.Font.GothamMedium,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        Parent = TitleBar
-    })
-
-    -- Close button
-    local Close = Create("TextButton", {
-        Size = UDim2.fromOffset(32, 32),
-        Position = UDim2.new(1, -38, 0.5, 0),
-        AnchorPoint = Vector2.new(0, 0.5),
-        BackgroundColor3 = Color3.fromRGB(255, 70, 70),
-        Text = "×",
-        TextColor3 = Color3.new(1,1,1),
-        Font = Enum.Font.GothamBold,
-        TextSize = 18,
-        Parent = TitleBar
-    })
-    Create("UICorner", {CornerRadius = UDim.new(0, 6), Parent = Close})
-    Close.MouseButton1Click:Connect(function()
-        ScreenGui:Destroy()
-    end)
-
-    MakeDraggable(Main, TitleBar)
-
-    -- Sidebar
-    local Sidebar = Create("Frame", {
-        Size = UDim2.new(0, 140, 1, -42),
-        Position = UDim2.fromOffset(0, 42),
-        BackgroundColor3 = Library.Theme.Secondary,
-        BorderSizePixel = 0,
-        Parent = Main
-    })
-
-    local TabList = Create("ScrollingFrame", {
-        Size = UDim2.new(1, 0, 1, 0),
-        BackgroundTransparency = 1,
-        ScrollBarThickness = 2,
-        CanvasSize = UDim2.new(0,0,0,0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Parent = Sidebar
-    })
-    Create("UIListLayout", {
-        Padding = UDim.new(0, 4),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = TabList
-    })
-    Create("UIPadding", {
-        PaddingTop = UDim.new(0, 8),
-        PaddingLeft = UDim.new(0, 8),
-        PaddingRight = UDim.new(0, 8),
-        Parent = TabList
-    })
-
-    -- Content area
-    local Content = Create("Frame", {
-        Size = UDim2.new(1, -140, 1, -42),
-        Position = UDim2.fromOffset(140, 42),
-        BackgroundTransparency = 1,
-        Parent = Main
-    })
-
-    local Window = {
-        ScreenGui = ScreenGui,
-        Main = Main,
-        Tabs = {},
-        CurrentTab = nil
-    }
-
-    function Window:AddTab(name)
-        local TabButton = Create("TextButton", {
-            Size = UDim2.new(1, 0, 0, 34),
-            BackgroundColor3 = Library.Theme.Background,
-            Text = name,
-            TextColor3 = Library.Theme.TextDark,
-            Font = Enum.Font.Gotham,
-            TextSize = 13,
-            Parent = TabList
-        })
-        Create("UICorner", {CornerRadius = UDim.new(0, 6), Parent = TabButton})
-
-        local TabContent = Create("ScrollingFrame", {
-            Size = UDim2.new(1, 0, 1, 0),
-            BackgroundTransparency = 1,
-            Visible = false,
-            ScrollBarThickness = 3,
-            CanvasSize = UDim2.new(0,0,0,0),
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            Parent = Content
-        })
-        Create("UIListLayout", {
-            Padding = UDim.new(0, 10),
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Parent = TabContent
-        })
-        Create("UIPadding", {
-            PaddingTop = UDim.new(0, 12),
-            PaddingLeft = UDim.new(0, 14),
-            PaddingRight = UDim.new(0, 14),
-            Parent = TabContent
-        })
-
-        local Tab = {
-            Button = TabButton,
-            Content = TabContent,
-            Sections = {}
-        }
-
-        function Tab:AddSection(title)
-            local Section = Create("Frame", {
-                Size = UDim2.new(1, 0, 0, 0),
-                AutomaticSize = Enum.AutomaticSize.Y,
-                BackgroundColor3 = Library.Theme.Secondary,
-                BorderSizePixel = 0,
-                Parent = TabContent
-            })
-            Create("UICorner", {CornerRadius = UDim.new(0, 8), Parent = Section})
-            Create("UIStroke", {Color = Library.Theme.Border, Thickness = 1, Parent = Section})
-            Create("UIPadding", {
-                PaddingTop = UDim.new(0, 10),
-                PaddingBottom = UDim.new(0, 10),
-                PaddingLeft = UDim.new(0, 12),
-                PaddingRight = UDim.new(0, 12),
-                Parent = Section
-            })
-            Create("UIListLayout", {
-                Padding = UDim.new(0, 8),
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Parent = Section
-            })
-
-            if title then
-                Create("TextLabel", {
-                    Size = UDim2.new(1, 0, 0, 20),
-                    BackgroundTransparency = 1,
-                    Text = title,
-                    TextColor3 = Library.Theme.Accent,
-                    Font = Enum.Font.GothamMedium,
-                    TextSize = 13,
-                    TextXAlignment = Enum.TextXAlignment.Left,
-                    Parent = Section
-                })
-            end
-
-            local SectionObj = {Frame = Section}
-
-            function SectionObj:AddButton(opts)
-                opts = opts or {}
-                local btn = Create("TextButton", {
-                    Size = UDim2.new(1, 0, 0, 32),
-                    BackgroundColor3 = Library.Theme.Background,
-                    Text = opts.Text or "Button",
-                    TextColor3 = Library.Theme.Text,
-                    Font = Enum.Font.Gotham,
-                    TextSize = 13,
-                    Parent = Section
-                })
-                Create("UICorner", {CornerRadius = UDim.new(0, 6), Parent = btn})
-                Create("UIStroke", {Color = Library.Theme.Border, Thickness = 1, Parent = btn})
-
-                btn.MouseEnter:Connect(function()
-                    Tween(btn, {BackgroundColor3 = Library.Theme.Accent}, 0.2)
-                end)
-                btn.MouseLeave:Connect(function()
-                    Tween(btn, {BackgroundColor3 = Library.Theme.Background}, 0.2)
-                end)
-                btn.MouseButton1Click:Connect(function()
-                    if opts.Callback then
-                        task.spawn(opts.Callback)
-                    end
-                end)
-                return btn
-            end
-
-            function SectionObj:AddToggle(opts)
-                opts = opts or {}
-                local flag = opts.Flag or opts.Text
-                local value = opts.Default or false
-
-                local container = Create("Frame", {
-                    Size = UDim2.new(1, 0, 0, 28),
-                    BackgroundTransparency = 1,
-                    Parent = Section
-                })
-
-                Create("TextLabel", {
-                    Size = UDim2.new(1, -50, 1, 0),
-                    BackgroundTransparency = 1,
-                    Text = opts.Text or "Toggle",
-                    TextColor3 = Library.Theme.Text,
-                    Font = Enum.Font.Gotham,
-                    TextSize = 13,
-                    TextXAlignment = Enum.TextXAlignment.Left,
-                    Parent = container
-                })
-
-                local toggle = Create("Frame", {
-                    Size = UDim2.fromOffset(42, 22),
-                    Position = UDim2.new(1, -42, 0.5, 0),
-                    AnchorPoint = Vector2.new(0, 0.5),
-                    BackgroundColor3 = value and Library.Theme.Accent or Library.Theme.Background,
-                    Parent = container
-                })
-                Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = toggle})
-                Create("UIStroke", {Color = Library.Theme.Border, Thickness = 1, Parent = toggle})
-
-                local knob = Create("Frame", {
-                    Size = UDim2.fromOffset(16, 16),
-                    Position = value and UDim2.new(1, -19, 0.5, 0) or UDim2.fromOffset(3, 3),
-                    AnchorPoint = Vector2.new(0, 0.5),
-                    BackgroundColor3 = Color3.new(1,1,1),
-                    Parent = toggle
-                })
-                Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = knob})
-
-                local function Set(v)
-                    value = v
-                    Library.Flags[flag] = v
-                    Tween(toggle, {BackgroundColor3 = v and Library.Theme.Accent or Library.Theme.Background}, 0.2)
-                    Tween(knob, {Position = v and UDim2.new(1, -19, 0.5, 0) or UDim2.fromOffset(3, 3)}, 0.2)
-                    if opts.Callback then
-                        task.spawn(opts.Callback, v)
-                    end
-                end
-
-                toggle.InputBegan:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-                        Set(not value)
-                    end
-                end)
-
-                Library.Flags[flag] = value
-                return {Set = Set, Get = function() return value end}
-            end
-
-            function SectionObj:AddSlider(opts)
-                -- You can copy the same pattern for Slider, Dropdown, Keybind, ColorPicker etc.
-                -- Same structure: container + visual + input handling + Flag support
-            end
-
-            table.insert(Tab.Sections, SectionObj)
-            return SectionObj
-        end
-
-        TabButton.MouseButton1Click:Connect(function()
-            if Window.CurrentTab then
-                Window.CurrentTab.Content.Visible = false
-                Window.CurrentTab.Button.TextColor3 = Library.Theme.TextDark
-                Window.CurrentTab.Button.BackgroundColor3 = Library.Theme.Background
-            end
-            TabContent.Visible = true
-            TabButton.TextColor3 = Library.Theme.Text
-            TabButton.BackgroundColor3 = Library.Theme.Accent
-            Window.CurrentTab = Tab
-        end)
-
-        -- Auto select first tab
-        if not Window.CurrentTab then
-            TabButton.TextColor3 = Library.Theme.Text
-            TabButton.BackgroundColor3 = Library.Theme.Accent
-            TabContent.Visible = true
-            Window.CurrentTab = Tab
-        end
-
-        table.insert(Window.Tabs, Tab)
-        return Tab
-    end
-
-    table.insert(Library.Windows, Window)
-    return Window
-end
-
-return Library
+return JewHub
