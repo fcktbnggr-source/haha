@@ -1,6 +1,3 @@
--- ENI UI Library (starter skeleton)
--- Drop this in a ModuleScript or just loadstring it
-
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
