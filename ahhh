@@ -120,15 +120,11 @@ function Library:CreateWindow(config)
 	closeBtn.Parent = topRight
 	Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 
-	local minimized = false
+	-- Minimize now fully hides the UI (does not destroy)
 	minimizeBtn.MouseButton1Click:Connect(function()
-		minimized = not minimized
-		if minimized then
-			mainFrame.Size = UDim2.new(mainFrame.Size.X.Scale, mainFrame.Size.X.Offset, 0, 40)
-		else
-			mainFrame.Size = UDim2.fromScale(0.55, 0.65)
-		end
+		mainFrame.Visible = false
 	end)
+
 	closeBtn.MouseButton1Click:Connect(function()
 		screenGui:Destroy()
 	end)
@@ -503,6 +499,7 @@ function Library:CreateWindow(config)
 		return Tab
 	end
 
+	-- RightShift shows the UI again if it was minimized
 	UserInputService.InputBegan:Connect(function(input, gp)
 		if gp then return end
 		if input.KeyCode == Enum.KeyCode.RightShift then
