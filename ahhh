@@ -2807,49 +2807,65 @@ task.spawn(function()
 end)
 
 -- ===================== SPOOKY-STYLE KITSUNE / VOID ONE-SHOT =====================
-task.spawn(function()
-    while true do
-        task.wait(0.12)
+-- Void Fruit M1
+local VoidFruitM1Thread = nil
+local voidVec = Vector3.new(9e30, 9e30, 9e30)
 
-        if not Settings.VoidFruitM1 then continue end
-
-        local fruit = GetPlayerFruit()
-        if not fruit then continue end
-
-        local remote = fruit:FindFirstChild("LeftClickRemote")
-                      or fruit:FindFirstChild("ClickRemote")
-                      or fruit:FindFirstChild("M1Remote")
-
-        if not remote or not remote:IsA("RemoteEvent") then continue end
-
-        local myRoot = GetHRP(LocalPlayer)
-        if not myRoot then continue end
-
-        local myChar = LocalPlayer.Character
-        local folders = {
-            Workspace:FindFirstChild("Characters"),
-            Workspace:FindFirstChild("Enemies")
-        }
-
-        for _, folder in pairs(folders) do
-            if not folder then continue end
-            for _, model in ipairs(folder:GetChildren()) do
-                if model == myChar then continue end
-
-                local hrp = model:FindFirstChild("HumanoidRootPart")
-                local hum = model:FindFirstChildOfClass("Humanoid")
-
-                if hrp and hum and hum.Health > 0 and (hrp.Position - myRoot.Position).Magnitude < 500 then
-                    -- Exact Spooky one-shot
-                    pcall(function()
-                        remote:FireServer(Vector3.new(9e30, 9e30, 9e30), 5, false)
-                    end)
-                    break
-                end
+local function GetPlayerFruit()
+    local char = LocalPlayer.Character
+    if not char then return nil end
+    for _, tool in pairs(char:GetChildren()) do
+        if tool:IsA("Tool") and tool.ToolTip == "Blox Fruit" then
+            return tool
+        end
+    end
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack then
+        for _, tool in pairs(backpack:GetChildren()) do
+            if tool:IsA("Tool") and tool.ToolTip == "Blox Fruit" then
+                return tool
             end
         end
     end
-end)
+    return nil
+end
+
+local function GetMaxCombo(tool)
+    if not tool then return 5 end
+    local n = tool.Name
+    if n == "T-Rex-T-Rex" then return 4 end
+    if n == "Blade-Blade" then return 2 end
+    if n == "Pain-Pain" then return 4 end
+    if n == "Control-Control" then return 4 end
+    if n == "Gas-Gas" then return 5 end
+    if n == "Dragon-Dragon" then
+        local char = LocalPlayer.Character
+        return (char and char:FindFirstChild("DragonHybrid")) and 5 or 3
+    end
+    return 5
+end
+
+local function SetVoidFruitM1Enabled(enabled)
+    if VoidFruitM1Thread then
+        task.cancel(VoidFruitM1Thread)
+        VoidFruitM1Thread = nil
+    end
+    if not enabled then return end
+    VoidFruitM1Thread = task.spawn(function()
+        while _G.VoidFruitM1 do
+            task.wait(0.3)
+            local fruit = GetPlayerFruit()
+            local remote = fruit and fruit:FindFirstChild("LeftClickRemote")
+            if not remote then continue end
+            local maxCombo = GetMaxCombo(fruit)
+            pcall(function() remote:FireServer(voidVec, maxCombo, true) end)
+        end
+    end)
+end
+
+-- Toggle it on
+_G.VoidFruitM1 = true
+SetVoidFruitM1Enabled(true)
 
 local Dragon = {
     Ready = false,
